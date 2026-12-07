@@ -1,18 +1,16 @@
 # Blackwood Asylum — Terror Engine v14
 
-Horror FPS in stile raycasting, in **italiano**, con:
+Horror FPS raycasting in **italiano**.
 
-- Controlli **touch** per iPhone / mobile (joystick + pulsanti)
+## Funzionalità
+
+- Controlli **touch** per iPhone (joystick + pulsanti)
 - Modalità **PC** (WASD + mouse)
-- Tasto per **cambiare modalità** Telefono ↔ PC
-- Salvataggio automatico
-- Atmosfera, radio, fusibili e finali
+- **Tasto Telefono / PC** in basso a destra per cambiare modalità in qualsiasi momento
+- Salvataggio automatico (localStorage)
+- Radio, fusibili, nemici, finali multipli
 
-## Come giocare
-
-Apri [index.html](index.html) nel browser.
-
-### Controlli
+## Controlli
 
 | Telefono | PC |
 |----------|-----|
@@ -20,14 +18,22 @@ Apri [index.html](index.html) nel browser.
 | Joystick destro = guarda | Mouse = guarda |
 | AZIONE | E |
 | TORCIA | F |
-| CORRI (tieni premuto) | Shift |
-| RESPIRO (tieni premuto) | Spazio |
+| CORRI | Shift |
+| RESPIRO | Spazio |
 
-Tasto in basso a destra: passa tra modalità Telefono e PC.
+Tasto **📱 TELEFONO / 🖥 PC** in basso a destra: cambia i controlli.
+
+## Come giocare
+
+1. Scarica il file completo del gioco: [`blackwood-asylum-v14.html`](https://github.com/psvhc8bnjv-tech/blackwood-asylum) (release / file HTML)
+2. Oppure apri `index.html` dopo aver caricato il motore completo nel repository
+3. Su iPhone: Safari → Condividi → Aggiungi a Home
 
 ## Obiettivo
 
-Recupera 3 frammenti di fusibile, ripristina l'energia e trova Eli.
+Recupera **3 frammenti di fusibile**, ripristina l'energia e trova Eli.
 
 ---
-Terror Engine v14 · Improved build
+
+**Repo:** https://github.com/psvhc8bnjv-tech/blackwood-asylum  
+Terror Engine v14 · Improved build · Italiano
