@@ -5,14 +5,122 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="mobile-web-app-capable" content="yes" />
 <title>Blackwood Asylum — TERROR ENGINE v14</title>
-<meta name="viewport" content="width=device-width,initial-scale=1" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
 <style>
-/* PLACEHOLDER - full file uploaded next */
-body{background:#000;color:#f44;font-family:monospace;display:flex;align-items:center;justify-content:center;height:100vh;margin:0}
+html,body{height:100%;margin:0;background:#000;color:#eee;font-family:'Courier New',Courier,monospace;overflow:hidden;user-select:none;-webkit-user-select:none}
+#gameCanvas{display:block;width:100vw;height:100vh;image-rendering:pixelated;image-rendering:crisp-edges;background:#000;transition:filter .2s ease}
+#hud,#minimap,#controls,#lookIndicator,#message,#storyPanel,#breathIndicator{position:fixed;z-index:20;pointer-events:none}
+#hud{left:12px;top:12px;background:rgba(8,0,0,.88);padding:14px 16px;border:1px solid #700;border-radius:6px;min-width:280px;box-shadow:0 0 24px rgba(200,0,0,.45),inset 0 0 30px rgba(40,0,0,.4);backdrop-filter:blur(4px)}
+#hud h1{margin:0;font-size:15px;color:#ff2a2a;text-transform:uppercase;letter-spacing:3px;text-shadow:0 0 12px #f00,0 0 4px #f00}
+#hud p{margin:5px 0 0;font-size:12px;color:#bbb;line-height:1.35}
+#status span{color:#fff;font-weight:700}
+#minimap{right:12px;top:12px;width:180px;height:180px;background:rgba(5,0,0,.9);border:1px solid #600;border-radius:6px;padding:4px;opacity:.85;box-shadow:0 0 18px rgba(120,0,0,.35)}
+#controls{left:12px;bottom:12px;background:rgba(5,0,0,.85);padding:10px 12px;border-radius:6px;border:1px solid #500;font-size:11px;color:#999}
+#lookIndicator{right:12px;bottom:52px;background:rgba(5,0,0,.85);padding:8px 12px;border-radius:6px;font-size:12px;color:#ccc;border:1px solid #500}
+#message{left:50%;top:40%;transform:translate(-50%,-50%);background:rgba(20,0,0,.97);padding:28px 36px;border:2px solid #a00;border-radius:10px;color:#fff;font-size:20px;display:none;max-width:80vw;text-align:center;box-shadow:0 0 80px rgba(255,30,0,.35);z-index:100}
+.small{font-size:11px;color:#666;margin-top:5px}
+label{font-size:12px;display:block;margin-top:8px;color:#ccc}
+input[type=range]{width:100%;accent-color:#f33}
+#overlay{position:fixed;inset:0;pointer-events:none;z-index:10;background:radial-gradient(ellipse at 50% 45%,transparent 28%,rgba(0,0,0,.55) 70%,#000 100%);box-shadow:inset 0 0 180px rgba(0,0,0,.95)}
+#grain{position:fixed;inset:0;pointer-events:none;z-index:11;opacity:.16;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+#damage-overlay{position:fixed;inset:0;pointer-events:none;z-index:15;opacity:0;background:radial-gradient(circle,transparent 20%,rgba(160,10,10,.8) 100%);transition:opacity .07s}
+#vignette{position:fixed;inset:0;pointer-events:none;z-index:13;opacity:.65;background:radial-gradient(ellipse at center,transparent 35%,rgba(60,0,0,.45) 85%,rgba(0,0,0,.92) 100%)}
+#startScreen{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 40%,#120000 0%,#000 70%);z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#startBtn{padding:18px 56px;font-size:24px;background:linear-gradient(180deg,#a00,#600);color:#fff;border:2px solid #f55;font-family:inherit;cursor:pointer;text-transform:uppercase;letter-spacing:5px;box-shadow:0 0 30px #f00;border-radius:2px}
+.warning{color:#a44;margin-top:25px;font-size:14px;max-width:620px;text-align:center;line-height:1.5;padding:0 16px}
+.warning b{color:#f88}
+#tension-bar{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);width:200px;height:4px;background:rgba(255,255,255,.1);border-radius:2px;pointer-events:none;z-index:20;opacity:0}
+#tension-fill{width:0;height:100%;background:#f33;border-radius:2px}
+#storyPanel{position:fixed;right:12px;bottom:80px;width:300px;max-height:160px;background:rgba(0,0,0,.7);border:1px solid #300;border-radius:4px;padding:10px;font-size:11px;color:#888;pointer-events:none;z-index:20;opacity:0;overflow:hidden}
+#breathIndicator{position:fixed;left:50%;bottom:60px;transform:translateX(-50%);font-size:10px;color:#633;letter-spacing:2px;opacity:0;z-index:20}
+#introScreen{position:fixed;inset:0;background:#000;z-index:120;display:none;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;padding:6vw;box-sizing:border-box}
+#introText{max-width:780px;width:100%;color:#c9bda9;font-size:22px;line-height:1.85;text-align:center;min-height:240px}
+#introSkip{position:fixed;bottom:26px;right:32px;color:#5a4a4a;font-size:12px;letter-spacing:3px;opacity:.65}
+#radio{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:30;pointer-events:none;width:min(560px,86vw);background:linear-gradient(180deg,rgba(8,11,8,.93),rgba(2,3,2,.93));border:1px solid #243524;border-left:3px solid #4a7a52;border-radius:5px;padding:9px 15px 11px;opacity:0;transition:opacity .35s}
+#radio.show{opacity:1}
+#radioWho{color:#7fd08a}
+#radioText{color:#c2ecc9;font-size:15px;line-height:1.45}
+#objArrow{position:fixed;left:50%;top:16px;transform:translateX(-50%);z-index:20;pointer-events:none;display:none;flex-direction:column;align-items:center}
+#objArrowLabel{font-size:10px;letter-spacing:2px;color:#caa15a;margin-top:1px}
+#pauseOverlay{position:fixed;inset:0;z-index:60;display:none;flex-direction:column;align-items:center;justify-content:center;background:rgba(0,0,0,.8);cursor:pointer;text-align:center}
+#pauseOverlay h2{color:#f44;letter-spacing:6px;font-size:24px;margin:0 0 16px}
+#pauseOverlay p{color:#bbb;font-size:14px;line-height:2;margin:0}
+#noteModal{position:fixed;left:50%;top:46%;transform:translate(-50%,-50%);z-index:95;pointer-events:none;width:min(560px,86vw);padding:34px 40px 26px;display:none;opacity:0;background:#15110a;border:1px solid #3c3019;color:#cabd96}
+.hide{display:none!important}
+.touch-only{display:none}.pc-only{display:inline}
+body.touch .touch-only{display:inline}body.touch .pc-only{display:none!important}
+body.touch #hud{left:8px;top:8px;min-width:200px;padding:10px 12px;max-width:55vw}
+body.touch #minimap{width:120px;height:120px;right:8px;top:8px}
+body.touch #controls,body.touch #lookIndicator,body.touch #storyPanel{display:none}
+body.touch #sensitivity,body.touch label[for=sensitivity]{display:none}
+#touchUI{position:fixed;inset:0;z-index:40;pointer-events:none}
+body.touch #touchUI:not(.hide){display:block}
+.joy{position:absolute;bottom:max(18px,env(safe-area-inset-bottom));width:118px;height:118px;border-radius:50%;border:2px solid rgba(255,60,60,.45);background:radial-gradient(circle,rgba(80,10,10,.35),rgba(0,0,0,.55));pointer-events:auto;touch-action:none}
+.joy i{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px;border-radius:50%;background:rgba(255,80,80,.75);box-shadow:0 0 14px rgba(255,40,40,.6);pointer-events:none}
+#joyL{left:max(14px,env(safe-area-inset-left))}#joyR{right:max(14px,env(safe-area-inset-right))}
+#joyR.look{border-color:rgba(100,140,255,.4)}#joyR.look i{background:rgba(100,150,255,.7)}
+#touchBtns{position:absolute;left:50%;bottom:max(22px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;gap:8px;pointer-events:auto;width:min(280px,70vw)}
+#touchBtns button{pointer-events:auto;touch-action:manipulation;font:600 11px/1 'Courier New',monospace;letter-spacing:.08em;color:#fdd;background:rgba(40,0,0,.82);border:1.5px solid #a33;border-radius:10px;padding:12px 10px;min-width:64px}
+#touchBtns button:active,#touchBtns button.on{background:#c22;color:#fff}
+#modeToggle{position:fixed;right:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:50;pointer-events:auto;font:600 11px/1 'Courier New',monospace;color:#fdd;background:rgba(30,0,0,.88);border:1.5px solid #a33;border-radius:8px;padding:10px 12px;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+body.touch #modeToggle{bottom:max(150px,calc(env(safe-area-inset-bottom)+140px))}
+@media (orientation:portrait){body.touch #touchBtns{bottom:max(150px,calc(env(safe-area-inset-bottom)+130px))}}
 </style>
 </head>
 <body>
-<p>Caricamento gioco...</p>
-<script>location.replace('https://raw.githubusercontent.com/psvhc8bnjv-tech/blackwood-asylum/main/game.html')</script>
+<canvas id="gameCanvas" width="640" height="360"></canvas>
+<div id="overlay"></div><div id="grain"></div><div id="damage-overlay"></div><div id="vignette"></div>
+<div id="startScreen">
+  <button id="startBtn">ENTRA NELL'ASILO</button>
+  <div class="warning">
+    <b>TERROR ENGINE v14 — VERSIONE MIGLIORATA</b><br>
+    Sei mesi fa tua sorella Eli è stata internata al Blackwood Asylum.<br>
+    Poi le luci si sono spente e le sue lettere si sono fermate.<br>
+    Il tuo amico <b>Reese</b> ti aspetta in macchina, sulla radio. Resta sulla frequenza.<br><br>
+    <span class="pc-only">WASD Muovi • Shift Corri • Mouse Guarda • <b>E</b> Interagisci • <b>F</b> Torcia • Spazio Respiro</span>
+    <span class="touch-only">Joystick sinistro: muovi • Destra: guarda • Pulsanti: Azione / Torcia / Corri / Respiro</span><br>
+    I fusibili attivi <b style="color:#fc4">brillano d'oro</b> — raccogline <b>3</b>, raggiungi la porta blu.<br>
+    <span style="color:#8a8;font-size:12px">Salvataggio automatico • Tasto modalità Telefono/PC</span>
+  </div>
+</div>
+<div id="hud">
+  <h1>BLACKWOOD ASYLUM</h1>
+  <p id="objective">Obiettivo: Recupera <strong>3 frammenti di fusibile</strong> • Ripristina l'energia • Trova Eli.</p>
+  <p id="status">Sanità: <span id="health" style="color:#f33">100</span>% • Fusibili: <span id="fuseCount" style="color:#888">0/3</span> • Batteria: <span id="batteryCount" style="color:#0f6">100</span>%</p>
+  <p style="color:#8cf;font-size:11px">La torcia respinge le creature • Auto-salvataggio • v14</p>
+  <label for="sensitivity">Sensibilità <span id="sensVal">1.00</span></label>
+  <input id="sensitivity" type="range" min="0.20" max="3.00" step="0.05" value="1.00" />
+  <div class="small pc-only">WASD • Shift • E • F • Mouse</div>
+  <div class="small touch-only">Joystick + pulsanti touch</div>
+</div>
+<div id="minimap"><canvas id="mapCanvas" width="172" height="172" style="width:172px;height:172px"></canvas></div>
+<div id="controls"><div style="margin-bottom:4px;color:#f33"><strong>LE OMBRE SONO VIVE</strong></div><div>La luce è il tuo unico rifugio.</div></div>
+<div id="lookIndicator">Modalità: <span id="lookModeState">INCUBO</span></div>
+<button id="modeToggle" type="button" title="Cambia controlli Telefono / PC">📱 TELEFONO</button>
+<div id="message"></div>
+<div id="tension-bar"><div id="tension-fill"></div></div>
+<div id="breathIndicator">TRATTIENI IL RESPIRO</div>
+<div id="storyPanel"></div>
+<div id="radio"><div id="radioHead"><span id="radioWho">RADIO</span><span id="radioSig">▮▮▯▯▯</span></div><div id="radioText"></div></div>
+<div id="objArrow"><div id="objArrowIcon">▲</div><div id="objArrowLabel">FUSIBILE</div></div>
+<div id="interactPrompt"></div>
+<div id="noteModal"></div>
+<div id="touchUI" class="hide">
+  <div id="joyL" class="joy"><i></i></div>
+  <div id="joyR" class="joy look"><i></i></div>
+  <div id="touchBtns">
+    <button id="tAct" type="button">AZIONE</button>
+    <button id="tFlash" type="button">TORCIA</button>
+    <button id="tRun" type="button">CORRI</button>
+    <button id="tBreath" type="button">RESPIRO</button>
+  </div>
+</div>
+<div id="introScreen"><div id="introText"></div><div id="introSkip">TOCCA O PREMI UN TASTO PER SALTARE</div></div>
+<div id="pauseOverlay">
+  <h2 id="pauseTitle">TOCCA PER ENTRARE A BLACKWOOD</h2>
+  <p class="pc-only">Mouse — Guarda · WASD — Muovi · Shift — Corri<br>E — Interagisci · F — Torcia · Spazio — Respiro</p>
+  <p class="touch-only">Joystick sinistro: muovi · destro: guarda<br>AZIONE · TORCIA · CORRI · RESPIRO</p>
+</div>
+<script src="game.js"></script>
 </body>
 </html>
